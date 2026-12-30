@@ -1,5 +1,5 @@
 use crate::models::{Episode, ProviderId, SeriesDetails, SeriesSummary};
-use crate::providers::{format_reqwest_error, pick_non_empty, HttpProviders};
+use crate::providers::{anizip, format_reqwest_error, pick_non_empty, HttpProviders};
 use serde::Deserialize;
 
 const BASE: &str = "https://kitsu.io/api/edge";
@@ -198,6 +198,77 @@ pub async fn get_series_details(
             });
         }
         next_url = page.links.and_then(|l| l.next);
+    }
+
+    // Backfill missing/placeholder titles (and missing Romaji titles) from api.ani.zip.
+    // Kitsu frequently leaves episode titles empty on newer or sequel seasons (e.g., Slime S2, Overlord III/IV).
+    let needs_anizip = episodes.is_empty()
+        || episodes.iter().any(|e| {
+            let generic = format!("Episode {}", e.number);
+            e.title.eq_ignore_ascii_case(&generic)
+                || e.title_english.is_none()
+                || e.title_romaji.is_none()
+        });
+
+    if needs_anizip {
+        if let Some(az_map) = anizip::fetch_episodes(providers, "kitsu_id", series_id).await {
+            if episodes.is_empty() {
+                let mut nums: Vec<u32> = az_map.keys().copied().collect();
+                nums.sort_unstable();
+                for num in nums {
+                    if let Some(az) = az_map.get(&num) {
+                        let title = pick_non_empty(
+                            &[az.title_english.as_deref(), az.title_romaji.as_deref()],
+                            &format!("Episode {num}"),
+                        );
+                        episodes.push(Episode {
+                            season: 1,
+                            number: num,
+                            title,
+                            title_english: az.title_english.clone(),
+                            title_romaji: az.title_romaji.clone(),
+                            air_date: az.air_date.clone(),
+                            is_special: false,
+                            is_filler: false,
+                            is_recap: false,
+                        });
+                    }
+                }
+            } else {
+                for ep in &mut episodes {
+                    if ep.is_special {
+                        continue;
+                    }
+                    if let Some(az) = az_map.get(&ep.number) {
+                        let generic = format!("Episode {}", ep.number);
+                        if ep.title_english.is_none()
+                            || ep
+                                .title_english
+                                .as_deref()
+                                .is_some_and(|t| t.eq_ignore_ascii_case(&generic))
+                        {
+                            if let Some(eng) = &az.title_english {
+                                ep.title_english = Some(eng.clone());
+                            }
+                        }
+                        if ep.title_romaji.is_none() {
+                            if let Some(rom) = &az.title_romaji {
+                                ep.title_romaji = Some(rom.clone());
+                            }
+                        }
+                        if ep.air_date.is_none() {
+                            ep.air_date = az.air_date.clone();
+                        }
+                        if ep.title.eq_ignore_ascii_case(&generic) {
+                            ep.title = pick_non_empty(
+                                &[ep.title_english.as_deref(), ep.title_romaji.as_deref()],
+                                &generic,
+                            );
+                        }
+                    }
+                }
+            }
+        }
     }
 
     Ok(SeriesDetails { series, episodes })

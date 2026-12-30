@@ -1,4 +1,5 @@
 pub mod anilist;
+pub mod anizip;
 pub mod jikan;
 pub mod kitsu;
 pub mod tmdb;
