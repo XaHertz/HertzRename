@@ -28,3 +28,7 @@ npm run tauri build
 ```
 
 > **Windows Note:** If Cargo reports `link.exe not found`, run from the *Developer Command Prompt / PowerShell for VS* or initialize `vcvars64.bat` first.
+
+## License
+
+Licensed under the [Apache License 2.0](LICENSE).
