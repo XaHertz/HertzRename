@@ -5,7 +5,7 @@ A fast, lightweight desktop anime & TV series episode renamer built with **Tauri
 ## Features
 
 - **Search TV Series & Anime** across 5 providers:
-  - **Jikan (MyAnimeList)** — anime-focused, free, no key required, English + Romaji (`title_romanji`) titles, filler/recap badges
+  - **MyAnimeList (via Tenrai + Jikan mirror fallback)** — anime-focused, free, no key required, English + Romaji (`title_romanji`) titles, filler/recap badges
   - **Kitsu** — anime-focused, free, no key required
   - **AniList** — anime-focused fallback, free, no key required
   - **TVmaze** — TV series, free, no key required

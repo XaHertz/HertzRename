@@ -4,7 +4,12 @@ use reqwest::StatusCode;
 use serde::Deserialize;
 use std::time::Duration;
 
-const BASE: &str = "https://api.jikan.moe/v4";
+// Public api.jikan.moe/v4 was permanently shut down on October 1, 2026.
+// Use Tenrai (drop-in Jikan v4 schema) as primary, with a community Jikan v4 mirror as fallback.
+const BASES: &[&str] = &[
+    "https://api.tenrai.org/v1",
+    "https://jikan.lucashdo.com/v4",
+];
 const MAX_EPISODE_PAGES: u32 = 12; // Up to 1,200 episodes safeguard
 
 #[derive(Deserialize)]
@@ -96,35 +101,55 @@ fn map_summary(a: JikanAnime) -> SeriesSummary {
 
 async fn get_with_retry<T: for<'de> Deserialize<'de>>(
     providers: &HttpProviders,
-    url: &str,
+    path: &str,
 ) -> Result<T, String> {
-    for attempt in 0..3 {
-        providers.throttle_jikan().await;
-        let resp = providers
-            .client
-            .get(url)
-            .send()
-            .await
-            .map_err(|e| format_reqwest_error("Jikan", e))?;
+    let mut last_err = String::from("MAL request failed.");
 
-        if resp.status() == StatusCode::TOO_MANY_REQUESTS && attempt < 2 {
-            tokio::time::sleep(Duration::from_millis(900 * (attempt + 1) as u64)).await;
-            continue;
+    for base in BASES {
+        let url = format!("{base}{path}");
+        for attempt in 0..2 {
+            providers.throttle_jikan().await;
+            let resp = match providers.client.get(&url).send().await {
+                Ok(r) => r,
+                Err(e) => {
+                    last_err = format_reqwest_error("MAL", e);
+                    break;
+                }
+            };
+
+            let status = resp.status();
+            if status == StatusCode::TOO_MANY_REQUESTS {
+                last_err =
+                    "MAL rate limit exceeded. Please wait a moment and try again.".to_string();
+                if attempt < 1 {
+                    tokio::time::sleep(Duration::from_millis(900 * (attempt + 1) as u64)).await;
+                    continue;
+                }
+                break;
+            }
+            if status.is_server_error() {
+                last_err = format!("MAL returned HTTP {status}");
+                break;
+            }
+            if !status.is_success() {
+                return Err(format!("MAL returned HTTP {status}"));
+            }
+            match resp.json::<T>().await {
+                Ok(parsed) => return Ok(parsed),
+                Err(e) => {
+                    last_err = format!("Failed to parse MAL response: {e}");
+                    break;
+                }
+            }
         }
-        if !resp.status().is_success() {
-            return Err(format!("Jikan returned HTTP {}", resp.status()));
-        }
-        return resp
-            .json::<T>()
-            .await
-            .map_err(|e| format!("Failed to parse Jikan response: {e}"));
     }
-    Err("Jikan rate limit exceeded. Please wait a moment and try again.".to_string())
+
+    Err(last_err)
 }
 
 pub async fn search(providers: &HttpProviders, query: &str) -> Result<Vec<SeriesSummary>, String> {
-    let url = format!("{BASE}/anime?q={}&limit=15", urlencoding::encode(query));
-    let parsed: SearchResponse = get_with_retry(providers, &url).await?;
+    let path = format!("/anime?q={}&limit=15", urlencoding::encode(query));
+    let parsed: SearchResponse = get_with_retry(providers, &path).await?;
     Ok(parsed.data.into_iter().map(map_summary).collect())
 }
 
@@ -132,15 +157,15 @@ pub async fn get_series_details(
     providers: &HttpProviders,
     series_id: &str,
 ) -> Result<SeriesDetails, String> {
-    let info_url = format!("{BASE}/anime/{series_id}");
-    let info: SingleResponse = get_with_retry(providers, &info_url).await?;
+    let info_path = format!("/anime/{series_id}");
+    let info: SingleResponse = get_with_retry(providers, &info_path).await?;
     let series = map_summary(info.data);
 
     let mut episodes = Vec::new();
     let mut page = 1u32;
     while page <= MAX_EPISODE_PAGES {
-        let ep_url = format!("{BASE}/anime/{series_id}/episodes?page={page}");
-        let res: EpisodesResponse = get_with_retry(providers, &ep_url).await?;
+        let ep_path = format!("/anime/{series_id}/episodes?page={page}");
+        let res: EpisodesResponse = get_with_retry(providers, &ep_path).await?;
         for ep in res.data {
             let eng = ep.title.clone();
             let rom = ep.title_romanji.clone();

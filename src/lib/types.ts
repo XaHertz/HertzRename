@@ -97,7 +97,7 @@ export const PROVIDER_META: Record<
   { label: string; shortLabel: string; hint: string; isAnime: boolean }
 > = {
   jikan: {
-    label: "Jikan (MAL)",
+    label: "MAL (Tenrai)",
     shortLabel: "MAL",
     hint: "Anime · Free, no key",
     isAnime: true,
