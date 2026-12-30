@@ -431,7 +431,7 @@ export default function App() {
   };
 
   return (
-    <div className="h-screen flex flex-col bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 select-none">
+    <div className="h-screen overflow-hidden flex flex-col bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 select-none">
       {/* Top Bar */}
       <header className="h-11 shrink-0 px-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
@@ -455,39 +455,43 @@ export default function App() {
       </header>
 
       {/* Main Dual-Pane Body */}
-      <main className="flex-1 min-h-0 flex flex-col md:flex-row">
+      <main className="flex-1 min-h-0 overflow-hidden flex flex-col md:flex-row">
         {/* Left Pane: Search + Episode List */}
-        <div className="w-full md:w-[44%] lg:w-[42%] md:max-w-[540px] min-h-0 grid grid-rows-[minmax(200px,44%)_minmax(220px,56%)] border-r border-slate-200 dark:border-slate-800">
-          <SearchPane
-            provider={provider}
-            onProviderChange={handleProviderChange}
-            results={searchResults}
-            selectedSeries={selectedSeries}
-            onSelectSeries={(s) => loadSeriesDetails(s, false)}
-            loading={searchLoading}
-            error={searchError}
-            onSearch={handleSearch}
-            titleLanguage={settings.animeTitleLanguage}
-            onTitleLanguageChange={handleTitleLanguageChange}
-            onOpenSettings={() => setSettingsOpen(true)}
-            hasTmdbKey={settings.tmdbApiKey.trim().length > 0}
-          />
-          <EpisodeList
-            series={selectedSeries}
-            episodes={episodes}
-            loading={episodesLoading}
-            error={episodesError}
-            selectedKeys={selectedKeys}
-            onChangeSelectedKeys={setSelectedKeys}
-            seasonFilter={seasonFilter}
-            onSeasonFilterChange={setSeasonFilter}
-            hideSpecials={hideSpecials}
-            onHideSpecialsChange={setHideSpecials}
-            seasonOverride={seasonOverride}
-            onSeasonOverrideChange={setSeasonOverride}
-            titleLanguage={settings.animeTitleLanguage}
-            onRefresh={() => selectedSeries && loadSeriesDetails(selectedSeries, true)}
-          />
+        <div className="w-full h-[55%] md:h-full md:w-[44%] lg:w-[42%] md:max-w-[540px] md:min-w-[340px] shrink-0 min-h-0 overflow-hidden flex flex-col border-b md:border-b-0 md:border-r border-slate-200 dark:border-slate-800">
+          <div className="h-[44%] min-h-0 overflow-hidden flex flex-col">
+            <SearchPane
+              provider={provider}
+              onProviderChange={handleProviderChange}
+              results={searchResults}
+              selectedSeries={selectedSeries}
+              onSelectSeries={(s) => loadSeriesDetails(s, false)}
+              loading={searchLoading}
+              error={searchError}
+              onSearch={handleSearch}
+              titleLanguage={settings.animeTitleLanguage}
+              onTitleLanguageChange={handleTitleLanguageChange}
+              onOpenSettings={() => setSettingsOpen(true)}
+              hasTmdbKey={settings.tmdbApiKey.trim().length > 0}
+            />
+          </div>
+          <div className="h-[56%] min-h-0 overflow-hidden flex flex-col">
+            <EpisodeList
+              series={selectedSeries}
+              episodes={episodes}
+              loading={episodesLoading}
+              error={episodesError}
+              selectedKeys={selectedKeys}
+              onChangeSelectedKeys={setSelectedKeys}
+              seasonFilter={seasonFilter}
+              onSeasonFilterChange={setSeasonFilter}
+              hideSpecials={hideSpecials}
+              onHideSpecialsChange={setHideSpecials}
+              seasonOverride={seasonOverride}
+              onSeasonOverrideChange={setSeasonOverride}
+              titleLanguage={settings.animeTitleLanguage}
+              onRefresh={() => selectedSeries && loadSeriesDetails(selectedSeries, true)}
+            />
+          </div>
         </div>
 
         {/* Right Pane: Rename Panel */}
@@ -529,7 +533,7 @@ export default function App() {
       {/* Toast */}
       {toast && (
         <div
-          className={`fixed bottom-14 right-4 z-50 flex items-center gap-2 px-3.5 py-2 rounded-lg shadow-lg border text-xs font-medium ${
+          className={`fixed bottom-[68px] right-4 z-50 flex items-center gap-2 px-3.5 py-2 rounded-lg shadow-lg border text-xs font-medium ${
             toast.kind === "success"
               ? "bg-emerald-600 text-white border-emerald-500"
               : toast.kind === "error"

@@ -108,9 +108,9 @@ export const EpisodeList: React.FC<EpisodeListProps> = ({
       : null;
 
   return (
-    <section className="flex flex-col min-h-0 bg-white dark:bg-slate-900/70">
+    <section className="flex-1 flex flex-col min-h-0 overflow-hidden bg-white dark:bg-slate-900/70">
       {/* Header */}
-      <div className="px-3.5 py-2.5 border-b border-slate-200/70 dark:border-slate-800/70 space-y-2">
+      <div className="shrink-0 px-3.5 py-2.5 border-b border-slate-200/70 dark:border-slate-800/70 space-y-2">
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0 flex items-center gap-1.5">
             <ListChecks className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0" />
@@ -209,9 +209,9 @@ export const EpisodeList: React.FC<EpisodeListProps> = ({
       </div>
 
       {/* Table */}
-      <div className="flex-1 overflow-y-auto px-2 py-1.5">
+      <div className="flex-1 min-h-0 overflow-y-auto px-2 py-1.5">
         {loading && (
-          <div className="h-full flex flex-col items-center justify-center gap-2 text-slate-400 py-8">
+          <div className="min-h-full flex flex-col items-center justify-center gap-2 text-slate-400 py-4">
             <Loader2 className="w-5 h-5 animate-spin text-indigo-500" />
             <span className="text-xs">Loading episodes...</span>
           </div>
@@ -261,7 +261,7 @@ export const EpisodeList: React.FC<EpisodeListProps> = ({
                 <span className="font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 shrink-0 tabular-nums">
                   S{String(effectiveSeason).padStart(2, "0")}E{String(ep.number).padStart(2, "0")}
                 </span>
-                <span className="flex-1 truncate font-medium">{title}</span>
+                <span className="flex-1 min-w-0 truncate font-medium">{title}</span>
                 {ep.isSpecial && (
                   <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-sky-500/15 text-sky-600 dark:text-sky-300 shrink-0">
                     SP

@@ -176,7 +176,7 @@ export const RenamePanel: React.FC<RenamePanelProps> = ({
 
   return (
     <section
-      className={`relative flex flex-col min-h-0 flex-1 bg-slate-50/70 dark:bg-slate-950 transition-colors ${
+      className={`relative flex flex-col min-h-0 min-w-0 flex-1 overflow-hidden bg-slate-50/70 dark:bg-slate-950 transition-colors ${
         isDraggingOver ? "ring-2 ring-inset ring-indigo-500 bg-indigo-500/5" : ""
       }`}
     >
@@ -189,7 +189,7 @@ export const RenamePanel: React.FC<RenamePanelProps> = ({
       )}
 
       {/* Toolbar */}
-      <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 flex flex-wrap items-center justify-between gap-2">
+      <div className="shrink-0 px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1.5">
           <button
             type="button"
@@ -251,7 +251,7 @@ export const RenamePanel: React.FC<RenamePanelProps> = ({
       </div>
 
       {/* Active Pattern Strip */}
-      <div className="px-4 py-1.5 border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-100/60 dark:bg-slate-900/40 flex items-center justify-between gap-2 text-[11px]">
+      <div className="shrink-0 px-4 py-1.5 border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-100/60 dark:bg-slate-900/40 flex items-center justify-between gap-2 text-[11px]">
         <div className="min-w-0 flex items-center gap-2">
           <span className="text-slate-500 dark:text-slate-400 font-medium shrink-0">Pattern:</span>
           <code className="px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-indigo-600 dark:text-indigo-300 font-mono truncate">
@@ -269,11 +269,11 @@ export const RenamePanel: React.FC<RenamePanelProps> = ({
       </div>
 
       {/* Content */}
-      <div className="flex-1 overflow-y-auto p-3">
+      <div className="flex-1 min-h-0 overflow-y-auto p-3">
         {files.length === 0 ? (
           <div
             onClick={onAddFiles}
-            className="h-full min-h-[260px] rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700/80 hover:border-indigo-500/70 flex flex-col items-center justify-center text-center p-8 gap-2 transition-colors cursor-pointer"
+            className="min-h-full rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700/80 hover:border-indigo-500/70 flex flex-col items-center justify-center text-center p-6 gap-2 transition-colors cursor-pointer"
           >
             <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center mb-1">
               <UploadCloud className="w-6 h-6" />
@@ -421,7 +421,7 @@ export const RenamePanel: React.FC<RenamePanelProps> = ({
       </div>
 
       {/* Bottom Action Bar */}
-      <div className="px-4 py-3 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 flex items-center justify-between gap-3">
+      <div className="shrink-0 px-4 py-3 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 flex items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3 text-xs tabular-nums">
           <span className="font-medium text-emerald-600 dark:text-emerald-400">
             {counts.ready} ready

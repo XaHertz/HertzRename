@@ -50,9 +50,9 @@ export const SearchPane: React.FC<SearchPaneProps> = ({
   };
 
   return (
-    <section className="flex flex-col min-h-0 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70">
+    <section className="flex-1 flex flex-col min-h-0 overflow-hidden border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70">
       {/* Header & Provider Pills */}
-      <div className="px-3.5 pt-3 pb-2 space-y-2 border-b border-slate-200/70 dark:border-slate-800/70">
+      <div className="shrink-0 px-3.5 pt-3 pb-2 space-y-2 border-b border-slate-200/70 dark:border-slate-800/70">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             <Search className="w-3.5 h-3.5" />
@@ -147,7 +147,7 @@ export const SearchPane: React.FC<SearchPaneProps> = ({
       </div>
 
       {/* Results List */}
-      <div className="flex-1 overflow-y-auto px-2 py-2 space-y-1">
+      <div className="flex-1 min-h-0 overflow-y-auto px-2 py-2 space-y-1">
         {provider === "tmdb" && !hasTmdbKey && !loading && (
           <div className="m-2 p-3 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-200 text-xs flex items-start justify-between gap-2">
             <span>Add your free TMDB API key in Settings to search TMDB.</span>
@@ -169,7 +169,7 @@ export const SearchPane: React.FC<SearchPaneProps> = ({
         )}
 
         {!loading && !error && results.length === 0 && (
-          <div className="h-full flex flex-col items-center justify-center text-center px-6 py-8 text-slate-400 dark:text-slate-500">
+          <div className="min-h-full flex flex-col items-center justify-center text-center px-6 py-4 text-slate-400 dark:text-slate-500">
             <Tv className="w-8 h-8 mb-2 opacity-40" />
             <p className="text-xs font-medium">Search for an anime or TV series to begin</p>
             <p className="text-[11px] mt-0.5 opacity-80">{PROVIDER_META[provider].hint}</p>
