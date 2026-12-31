@@ -9,11 +9,11 @@ import {
   Minus,
   Moon,
   Settings,
-  Sparkles,
   Square,
   Sun,
   X,
 } from "lucide-react";
+import appIcon from "./assets/app-icon.png";
 import { SearchPane } from "./components/SearchPane";
 import { EpisodeList } from "./components/EpisodeList";
 import { buildPairedRows, RenamePanel } from "./components/RenamePanel";
@@ -502,12 +502,13 @@ export default function App() {
           data-tauri-drag-region
           className="flex items-center gap-2.5 min-w-0 flex-1 h-full"
         >
-          <div
+          <img
+            src={appIcon}
+            alt=""
+            draggable={false}
             data-tauri-drag-region
-            className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#3895ff] to-[#1b78e2] flex items-center justify-center text-white shadow-sm shrink-0 pointer-events-none"
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-          </div>
+            className="w-7 h-7 object-contain shrink-0 pointer-events-none select-none"
+          />
           <div
             data-tauri-drag-region
             className="min-w-0 flex items-baseline gap-2 pointer-events-none"
