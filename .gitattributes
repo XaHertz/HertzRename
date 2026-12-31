@@ -15,6 +15,7 @@ Cargo.lock text eol=lf linguist-generated=true
 
 # Binary assets
 *.png binary
+*.bmp binary
 *.ico binary
 *.icns binary
 *.jpg binary
