@@ -127,23 +127,30 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
-            let config_dir = app
+            // Keep settings, metadata cache, and WebView2 data together under
+            // AppData\Roaming\XaHertz\HertzRename so per-user installs under
+            // AppData\Local\XaHertz\HertzRename stay cleanly separated from user data.
+            let app_data_dir = app
                 .path()
-                .app_config_dir()
+                .config_dir()
+                .map(|p| p.join("XaHertz").join("HertzRename"))
                 .unwrap_or_else(|_| PathBuf::from("."));
-            let cache_dir = app
-                .path()
-                .app_cache_dir()
-                .unwrap_or_else(|_| PathBuf::from("."));
-            let loaded = settings::load_settings(&config_dir);
+            let _ = std::fs::create_dir_all(&app_data_dir);
+            let loaded = settings::load_settings(&app_data_dir);
 
             app.manage(AppState {
-                config_dir,
+                config_dir: app_data_dir.clone(),
                 settings: RwLock::new(loaded),
-                cache: Arc::new(DiskCache::new(&cache_dir)),
+                cache: Arc::new(DiskCache::new(&app_data_dir)),
                 providers: Arc::new(HttpProviders::new()),
                 last_undo: Mutex::new(None),
             });
+
+            if let Some(win_cfg) = app.config().app.windows.first() {
+                tauri::WebviewWindowBuilder::from_config(app, win_cfg)?
+                    .data_directory(app_data_dir)
+                    .build()?;
+            }
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
