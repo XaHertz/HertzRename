@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { open as openDialog } from "@tauri-apps/plugin-dialog";
-import { AlertCircle, CheckCircle2, Settings, Sparkles, X } from "lucide-react";
+import { AlertCircle, CheckCircle2, Moon, Settings, Sparkles, Sun, X } from "lucide-react";
 import { SearchPane } from "./components/SearchPane";
 import { EpisodeList } from "./components/EpisodeList";
 import { buildPairedRows, RenamePanel } from "./components/RenamePanel";
@@ -241,6 +241,19 @@ export default function App() {
     }
   };
 
+  const handleToggleTheme = async () => {
+    const isCurrentlyDark = document.documentElement.classList.contains("dark");
+    const nextTheme: AppSettings["theme"] = isCurrentlyDark ? "light" : "dark";
+    const next = { ...settings, theme: nextTheme };
+    setSettings(next);
+    applyThemeClass(nextTheme);
+    try {
+      await api.saveSettings(next);
+    } catch {
+      // Keep UI responsive even if persist fails
+    }
+  };
+
   const handleSaveSettings = async (next: AppSettings) => {
     const saved = await api.saveSettings(next);
     setSettings(saved);
@@ -430,34 +443,56 @@ export default function App() {
     }
   };
 
+  const isDark =
+    settings.theme === "dark" ||
+    (settings.theme === "system" &&
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches);
+
   return (
-    <div className="h-screen overflow-hidden flex flex-col bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 select-none">
-      {/* Top Bar */}
-      <header className="h-11 shrink-0 px-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <div className="w-6 h-6 rounded-md bg-gradient-to-br from-indigo-600 to-sky-500 flex items-center justify-center text-white shadow-sm">
+    <div className="h-screen overflow-hidden flex flex-col bg-[var(--adw-window)] text-[var(--adw-text)] select-none">
+      {/* GNOME / Zorin HeaderBar */}
+      <header className="h-12 shrink-0 px-4 border-b border-[var(--adw-border)] bg-[var(--adw-headerbar)] flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#3895ff] to-[#1b78e2] flex items-center justify-center text-white shadow-sm shrink-0">
             <Sparkles className="w-3.5 h-3.5" />
           </div>
-          <span className="text-sm font-bold tracking-tight">HertzRename</span>
-          <span className="text-[11px] text-slate-400 dark:text-slate-500 hidden sm:inline">
-            Fast anime &amp; TV episode renamer
-          </span>
+          <div className="min-w-0 flex items-baseline gap-2">
+            <span className="text-[14px] font-semibold tracking-tight text-[var(--adw-text)]">
+              HertzRename
+            </span>
+            <span className="text-xs text-[var(--adw-text-subtle)] hidden sm:inline truncate">
+              Anime &amp; TV episode renamer
+            </span>
+          </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setSettingsOpen(true)}
-          className="h-7 px-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-        >
-          <Settings className="w-3.5 h-3.5" />
-          Settings
-        </button>
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={handleToggleTheme}
+            title={isDark ? "Switch to light mode" : "Switch to dark mode"}
+            aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--adw-text-muted)] hover:text-[var(--adw-text)] hover:bg-[var(--adw-control)] transition-colors cursor-pointer"
+          >
+            {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setSettingsOpen(true)}
+            className="h-8 px-3 rounded-lg adw-btn-tonal text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <Settings className="w-3.5 h-3.5 text-[var(--adw-text-muted)]" />
+            <span>Preferences</span>
+          </button>
+        </div>
       </header>
 
       {/* Main Dual-Pane Body */}
       <main className="flex-1 min-h-0 overflow-hidden flex flex-col md:flex-row">
-        {/* Left Pane: Search + Episode List */}
-        <div className="w-full h-[55%] md:h-full md:w-[44%] lg:w-[42%] md:max-w-[540px] md:min-w-[340px] shrink-0 min-h-0 overflow-hidden flex flex-col border-b md:border-b-0 md:border-r border-slate-200 dark:border-slate-800">
+        {/* Left Sidebar: Search + Episode List */}
+        <div className="w-full h-[55%] md:h-full md:w-[44%] lg:w-[42%] md:max-w-[540px] md:min-w-[340px] shrink-0 min-h-0 overflow-hidden flex flex-col border-b md:border-b-0 md:border-r border-[var(--adw-border)] bg-[var(--adw-sidebar)]">
           <div className="h-[44%] min-h-0 overflow-hidden flex flex-col">
             <SearchPane
               provider={provider}
@@ -530,29 +565,34 @@ export default function App() {
         onClearCache={handleClearCache}
       />
 
-      {/* Toast */}
+      {/* GNOME-style Toast Pill */}
       {toast && (
         <div
-          className={`fixed bottom-[68px] right-4 z-50 flex items-center gap-2 px-3.5 py-2 rounded-lg shadow-lg border text-xs font-medium ${
+          style={{ boxShadow: "var(--adw-shadow-toast)" }}
+          className={`fixed bottom-[74px] right-5 z-50 flex items-center gap-2 px-4 py-2 rounded-full text-xs font-medium transition-all ${
             toast.kind === "success"
-              ? "bg-emerald-600 text-white border-emerald-500"
+              ? "bg-[#1f242b] dark:bg-[#2c2d33] text-white"
               : toast.kind === "error"
-                ? "bg-rose-600 text-white border-rose-500"
-                : "bg-slate-800 text-slate-100 border-slate-700"
+                ? "bg-[#c01c28] text-white"
+                : "bg-[#1f242b] dark:bg-[#2c2d33] text-white"
           }`}
         >
           {toast.kind === "success" ? (
-            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <CheckCircle2 className="w-4 h-4 shrink-0 text-[#57e389]" />
           ) : (
-            <AlertCircle className="w-4 h-4 shrink-0" />
+            <AlertCircle
+              className={`w-4 h-4 shrink-0 ${
+                toast.kind === "error" ? "text-white" : "text-[#78aeed]"
+              }`}
+            />
           )}
           <span className="max-w-xs truncate">{toast.text}</span>
           <button
             type="button"
             onClick={() => setToast(null)}
-            className="opacity-75 hover:opacity-100 cursor-pointer"
+            className="ml-1 w-5 h-5 rounded-full flex items-center justify-center opacity-70 hover:opacity-100 hover:bg-white/15 transition-colors cursor-pointer"
           >
-            <X className="w-3.5 h-3.5" />
+            <X className="w-3 h-3" />
           </button>
         </div>
       )}

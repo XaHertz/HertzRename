@@ -52,7 +52,7 @@ pub enum ThemeMode {
 
 impl Default for ThemeMode {
     fn default() -> Self {
-        Self::Dark
+        Self::Light
     }
 }
 
@@ -124,7 +124,7 @@ impl Default for AppSettings {
             anime_title_language: TitleLanguage::English,
             default_match_mode: MatchMode::Smart,
             default_provider: ProviderId::Jikan,
-            theme: ThemeMode::Dark,
+            theme: ThemeMode::Light,
         }
     }
 }

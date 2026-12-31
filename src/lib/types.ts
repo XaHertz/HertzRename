@@ -184,5 +184,5 @@ export const DEFAULT_SETTINGS: AppSettings = {
   animeTitleLanguage: "english",
   defaultMatchMode: "smart",
   defaultProvider: "jikan",
-  theme: "dark",
+  theme: "light",
 };

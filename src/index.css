@@ -2,16 +2,91 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Zorin OS / GNOME Libadwaita inspired palette — Light default */
+:root {
+  --adw-window: #f4f5f7;
+  --adw-sidebar: #f8f9fb;
+  --adw-headerbar: #ffffff;
+  --adw-card: #ffffff;
+  --adw-control: #eceef2;
+  --adw-control-hover: #e1e5eb;
+  --adw-entry: #eef0f4;
+  --adw-entry-focus: #ffffff;
+  --adw-border: rgba(15, 23, 42, 0.08);
+  --adw-border-strong: rgba(15, 23, 42, 0.14);
+  --adw-text: #1d2025;
+  --adw-text-muted: #5c6370;
+  --adw-text-subtle: #838a96;
+  --adw-accent: #1b78e2;
+  --adw-accent-hover: #1565c0;
+  --adw-accent-soft: rgba(27, 120, 226, 0.10);
+  --adw-accent-soft-strong: rgba(27, 120, 226, 0.16);
+  --adw-accent-text: #1565c0;
+  --adw-success: #26a269;
+  --adw-success-soft: rgba(38, 162, 105, 0.11);
+  --adw-success-text: #1c7c50;
+  --adw-warning: #c88700;
+  --adw-warning-soft: rgba(229, 165, 10, 0.14);
+  --adw-warning-text: #8c5d00;
+  --adw-danger: #d93038;
+  --adw-danger-soft: rgba(224, 27, 36, 0.10);
+  --adw-danger-text: #b81b22;
+  --adw-shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 0 0 1px rgba(15, 23, 42, 0.06);
+  --adw-shadow-pill: 0 1px 3px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(15, 23, 42, 0.05);
+  --adw-shadow-toast: 0 8px 24px rgba(15, 23, 42, 0.18), 0 2px 6px rgba(15, 23, 42, 0.08);
+  --adw-scrollbar: rgba(15, 23, 42, 0.18);
+  --adw-scrollbar-hover: rgba(15, 23, 42, 0.32);
+  color-scheme: light;
+}
+
+.dark {
+  --adw-window: #1c1d20;
+  --adw-sidebar: #222327;
+  --adw-headerbar: #28292e;
+  --adw-card: #2c2d33;
+  --adw-control: #36383f;
+  --adw-control-hover: #42444d;
+  --adw-entry: #33353c;
+  --adw-entry-focus: #26272c;
+  --adw-border: rgba(255, 255, 255, 0.08);
+  --adw-border-strong: rgba(255, 255, 255, 0.15);
+  --adw-text: #f1f2f4;
+  --adw-text-muted: #adb1ba;
+  --adw-text-subtle: #808590;
+  --adw-accent: #3584e4;
+  --adw-accent-hover: #4a93ea;
+  --adw-accent-soft: rgba(53, 132, 228, 0.18);
+  --adw-accent-soft-strong: rgba(53, 132, 228, 0.26);
+  --adw-accent-text: #82b5f2;
+  --adw-success: #57e389;
+  --adw-success-soft: rgba(87, 227, 137, 0.14);
+  --adw-success-text: #6de698;
+  --adw-warning: #f5c211;
+  --adw-warning-soft: rgba(245, 194, 17, 0.14);
+  --adw-warning-text: #f7cf45;
+  --adw-danger: #ff7b63;
+  --adw-danger-soft: rgba(255, 123, 99, 0.14);
+  --adw-danger-text: #ff9480;
+  --adw-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(255, 255, 255, 0.07);
+  --adw-shadow-pill: 0 1px 3px rgba(0, 0, 0, 0.30), 0 0 0 1px rgba(255, 255, 255, 0.07);
+  --adw-shadow-toast: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.09);
+  --adw-scrollbar: rgba(255, 255, 255, 0.18);
+  --adw-scrollbar-hover: rgba(255, 255, 255, 0.32);
+  color-scheme: dark;
+}
+
 @layer base {
   html,
   body,
   #root {
     height: 100%;
     overflow: hidden;
-    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    background-color: var(--adw-window);
+    color: var(--adw-text);
+    font-family: "Inter", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
   }
 
-  /* Sleek thin scrollbars */
+  /* Soft GNOME-style overlay scrollbars */
   ::-webkit-scrollbar {
     width: 8px;
     height: 8px;
@@ -22,13 +97,122 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    background: rgba(100, 116, 139, 0.35);
+    background: var(--adw-scrollbar);
     border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(100, 116, 139, 0.55);
+    background: var(--adw-scrollbar-hover);
+    border: 2px solid transparent;
+    background-clip: content-box;
   }
+}
+
+/* Libadwaita / Zorin component primitives */
+.adw-card {
+  background-color: var(--adw-card);
+  border-radius: 12px;
+  box-shadow: var(--adw-shadow-card);
+}
+
+.adw-entry {
+  background-color: var(--adw-entry);
+  color: var(--adw-text);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.adw-entry::placeholder {
+  color: var(--adw-text-subtle);
+}
+
+.adw-entry:hover {
+  border-color: var(--adw-border-strong);
+}
+
+.adw-entry:focus {
+  outline: none;
+  background-color: var(--adw-entry-focus);
+  border-color: var(--adw-accent);
+  box-shadow: 0 0 0 3px var(--adw-accent-soft);
+}
+
+.adw-btn-tonal {
+  background-color: var(--adw-control);
+  color: var(--adw-text);
+  border-radius: 9px;
+  transition: background-color 130ms ease, transform 80ms ease;
+}
+
+.adw-btn-tonal:hover:not(:disabled) {
+  background-color: var(--adw-control-hover);
+}
+
+.adw-btn-tonal:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.adw-btn-primary {
+  background-color: var(--adw-accent);
+  color: #ffffff;
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(27, 120, 226, 0.25);
+  transition: background-color 130ms ease, box-shadow 130ms ease, transform 80ms ease;
+}
+
+.adw-btn-primary:hover:not(:disabled) {
+  background-color: var(--adw-accent-hover);
+  box-shadow: 0 2px 6px rgba(27, 120, 226, 0.30);
+}
+
+.adw-btn-primary:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.adw-segmented {
+  background-color: var(--adw-control);
+  border-radius: 10px;
+  padding: 3px;
+}
+
+.adw-segmented-active {
+  background-color: var(--adw-card);
+  color: var(--adw-text);
+  box-shadow: var(--adw-shadow-pill);
+}
+
+.adw-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 38px;
+  height: 22px;
+  border-radius: 9999px;
+  background-color: var(--adw-control-hover);
+  transition: background-color 160ms ease;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.adw-switch[data-checked="true"] {
+  background-color: var(--adw-accent);
+}
+
+.adw-switch-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background-color: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+  transform: translateX(3px);
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.adw-switch[data-checked="true"] .adw-switch-thumb {
+  transform: translateX(19px);
 }
 
 .tabular-nums {
