@@ -1,7 +1,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { open as openDialog } from "@tauri-apps/plugin-dialog";
-import { AlertCircle, CheckCircle2, Moon, Settings, Sparkles, Sun, X } from "lucide-react";
+import {
+  AlertCircle,
+  CheckCircle2,
+  Copy,
+  Minus,
+  Moon,
+  Settings,
+  Sparkles,
+  Square,
+  Sun,
+  X,
+} from "lucide-react";
 import { SearchPane } from "./components/SearchPane";
 import { EpisodeList } from "./components/EpisodeList";
 import { buildPairedRows, RenamePanel } from "./components/RenamePanel";
@@ -88,6 +100,7 @@ export default function App() {
   const [previews, setPreviews] = useState<Map<string, RenamePreviewItem>>(new Map());
   const [applying, setApplying] = useState(false);
   const [canUndo, setCanUndo] = useState(false);
+  const [isMaximized, setIsMaximized] = useState(false);
 
   // Toast notifications
   const [toast, setToast] = useState<Toast | null>(null);
@@ -170,6 +183,31 @@ export default function App() {
       if (unlisten) unlisten();
     };
   }, [addScannedPaths]);
+
+  // Track window maximize state for custom GNOME-style titlebar controls
+  useEffect(() => {
+    const win = getCurrentWindow();
+    let unlisten: (() => void) | undefined;
+    win
+      .isMaximized()
+      .then(setIsMaximized)
+      .catch(() => {});
+    win
+      .onResized(() => {
+        win
+          .isMaximized()
+          .then(setIsMaximized)
+          .catch(() => {});
+      })
+      .then((fn) => {
+        unlisten = fn;
+      })
+      .catch(() => {});
+
+    return () => {
+      if (unlisten) unlisten();
+    };
+  }, []);
 
   const handleSearch = async (query: string, forceRefresh = false) => {
     const reqId = ++searchReqId.current;
@@ -450,14 +488,30 @@ export default function App() {
       window.matchMedia("(prefers-color-scheme: dark)").matches);
 
   return (
-    <div className="h-screen overflow-hidden flex flex-col bg-[var(--adw-window)] text-[var(--adw-text)] select-none">
-      {/* GNOME / Zorin HeaderBar */}
-      <header className="h-12 shrink-0 px-4 border-b border-[var(--adw-border)] bg-[var(--adw-headerbar)] flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#3895ff] to-[#1b78e2] flex items-center justify-center text-white shadow-sm shrink-0">
+    <div
+      className={`h-screen overflow-hidden flex flex-col bg-[var(--adw-window)] text-[var(--adw-text)] select-none ${
+        isMaximized ? "" : "ring-1 ring-inset ring-[var(--adw-border)]"
+      }`}
+    >
+      {/* Unified GNOME / Zorin HeaderBar (Client-Side Window Titlebar) */}
+      <header
+        data-tauri-drag-region
+        className="h-12 shrink-0 pl-4 pr-2.5 border-b border-[var(--adw-border)] bg-[var(--adw-headerbar)] flex items-center justify-between gap-3"
+      >
+        <div
+          data-tauri-drag-region
+          className="flex items-center gap-2.5 min-w-0 flex-1 h-full"
+        >
+          <div
+            data-tauri-drag-region
+            className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#3895ff] to-[#1b78e2] flex items-center justify-center text-white shadow-sm shrink-0 pointer-events-none"
+          >
             <Sparkles className="w-3.5 h-3.5" />
           </div>
-          <div className="min-w-0 flex items-baseline gap-2">
+          <div
+            data-tauri-drag-region
+            className="min-w-0 flex items-baseline gap-2 pointer-events-none"
+          >
             <span className="text-[14px] font-semibold tracking-tight text-[var(--adw-text)]">
               HertzRename
             </span>
@@ -486,6 +540,43 @@ export default function App() {
             <Settings className="w-3.5 h-3.5 text-[var(--adw-text-muted)]" />
             <span>Preferences</span>
           </button>
+
+          <div className="w-px h-5 bg-[var(--adw-border-strong)] mx-1" aria-hidden="true" />
+
+          {/* Window Controls (GNOME / Zorin circular buttons) */}
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => getCurrentWindow().minimize().catch(() => {})}
+              title="Minimize"
+              aria-label="Minimize"
+              className="w-7 h-7 rounded-full flex items-center justify-center bg-[var(--adw-control)]/70 hover:bg-[var(--adw-control-hover)] text-[var(--adw-text-muted)] hover:text-[var(--adw-text)] transition-colors cursor-pointer"
+            >
+              <Minus className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => getCurrentWindow().toggleMaximize().catch(() => {})}
+              title={isMaximized ? "Restore" : "Maximize"}
+              aria-label={isMaximized ? "Restore" : "Maximize"}
+              className="w-7 h-7 rounded-full flex items-center justify-center bg-[var(--adw-control)]/70 hover:bg-[var(--adw-control-hover)] text-[var(--adw-text-muted)] hover:text-[var(--adw-text)] transition-colors cursor-pointer"
+            >
+              {isMaximized ? (
+                <Copy className="w-3 h-3 rotate-180" />
+              ) : (
+                <Square className="w-3 h-3" />
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => getCurrentWindow().close().catch(() => {})}
+              title="Close"
+              aria-label="Close"
+              className="w-7 h-7 rounded-full flex items-center justify-center bg-[var(--adw-control)]/70 hover:bg-[#e01b24] text-[var(--adw-text-muted)] hover:text-white transition-colors cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </div>
       </header>
 
