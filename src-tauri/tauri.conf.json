@@ -31,6 +31,8 @@
   "bundle": {
     "active": true,
     "publisher": "XaHertz",
+    "copyright": "Copyright © 2026–2027 XaHertz",
+    "license": "Apache-2.0",
     "targets": ["nsis"],
     "icon": [
       "icons/32x32.png",
