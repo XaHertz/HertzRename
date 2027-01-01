@@ -2,8 +2,11 @@
 
 A fast, lightweight, and responsive **Anime & TV Series episode renamer** built with **Tauri**, **Rust**, **React**, **TypeScript**, and **Tailwind CSS**, inspired by **Rename My TV Series 2**.
 
-![Platform](https://img.shields.io/badge/platform-Windows%20(x64%20%7C%20ARM64)%20%7C%20Linux%20(x64)-1b78e2)
-![License](https://img.shields.io/badge/license-Apache--2.0-blue)
+<a href="https://github.com/XaHertz/HertzRename/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/XaHertz/HertzRename?color=1b78e2"></a>
+<a><img alt="Platform" src="https://img.shields.io/badge/platform-Windows%20(x64%20%7C%20ARM64)%20%7C%20Linux%20(x64)-1b78e2"></a>
+<a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-Apache--2.0-blue"></a>
+
+![HertzRename showing Overlord episodes matched and previewed for renaming](docs/screenshot.png)
 
 ## Contents
 
