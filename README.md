@@ -1,6 +1,6 @@
 # HertzRename
 
-A fast, lightweight desktop anime & TV series episode renamer built with **Tauri v2**, **Rust**, **React**, and **TypeScript**—inspired by **Rename My TV Series 2**, stripped down to the four core workflows with zero UI freezes.
+A fast, lightweight desktop Anime & TV Series episode renamer built with **Tauri v2**, **Rust**, **React**, and **TypeScript**—inspired by **Rename My TV Series 2**, stripped down to the four core workflows with zero UI freezes.
 
 ## Features
 

@@ -1,7 +1,7 @@
 [package]
 name = "hertz-rename"
 version = "0.1.0"
-description = "Fast, lightweight anime and TV series episode renamer inspired by Rename My TV Series 2"
+description = "Fast, lightweight Anime and TV Series episode renamer inspired by Rename My TV Series 2"
 license = "Apache-2.0"
 edition = "2021"
 

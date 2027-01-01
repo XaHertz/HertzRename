@@ -140,7 +140,7 @@ export const PATTERN_PRESETS: PatternPreset[] = [
     id: "single-anime",
     label: "Single-Season Anime",
     pattern: "%N - Episode %EZ - %T",
-    description: "Your preset for single-season anime",
+    description: "Simple preset for single-season anime",
   },
   {
     id: "plex",

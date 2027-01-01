@@ -121,8 +121,8 @@ export const SearchPane: React.FC<SearchPaneProps> = ({
               onChange={(e) => setQuery(e.target.value)}
               placeholder={
                 isAnimeProvider
-                  ? `Search anime on ${PROVIDER_META[provider].label}…`
-                  : `Search TV series on ${PROVIDER_META[provider].label}…`
+                  ? `Search Anime on ${PROVIDER_META[provider].label}…`
+                  : `Search TV Series on ${PROVIDER_META[provider].label}…`
               }
               className="w-full h-9 pl-9 pr-8 text-[13px] adw-entry"
             />
@@ -175,7 +175,7 @@ export const SearchPane: React.FC<SearchPaneProps> = ({
               <Tv className="w-5 h-5 opacity-70" />
             </div>
             <p className="text-xs font-medium text-[var(--adw-text-muted)]">
-              Search for an anime or TV series
+              Search for an Anime or TV Series
             </p>
             <p className="text-[11px] mt-0.5">{PROVIDER_META[provider].hint}</p>
           </div>

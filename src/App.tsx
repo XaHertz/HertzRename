@@ -517,7 +517,7 @@ export default function App() {
               HertzRename
             </span>
             <span className="text-xs text-[var(--adw-text-subtle)] hidden sm:inline truncate">
-              Anime &amp; TV episode renamer
+              Anime &amp; TV Episode Renamer
             </span>
           </div>
         </div>
